@@ -232,6 +232,52 @@ export function App() {
   const [playerEpoch, setPlayerEpoch] = useState(0);
   const [playerFailed, setPlayerFailed] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
+  // Auto-recovery before the tap-to-play card (owner, 2026-12-30:
+  // «κάποιες φορές βγάζει αυτό το πρόβλημα» — the ΠΑΤΑ ΓΙΑ
+  // ΑΝΑΠΑΡΑΓΩΓΗ card appeared on the public page). Causes: the browser
+  // blocks autoplay WITH SOUND for a freshly loaded programme in the
+  // cross-origin embed (the viewer never taps the iframe itself — our
+  // glass shield takes the taps), or a slow mobile connection leaves
+  // the video cued/unstarted past the old single 3.5s check, which
+  // showed the card immediately with no retry. Now checkPlaying runs a
+  // recovery ladder instead: press play again, then start muted
+  // (muted autoplay is almost always allowed) and restore the sound
+  // once PLAYING; the card is only the last resort, and even then
+  // muted retries continue quietly behind it.
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  const playerFailedRef = useRef(false);
+  playerFailedRef.current = playerFailed;
+  const recoveryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recoveryAttemptsRef = useRef(0);
+  const bufferingChecksRef = useRef(0);
+  const soundRestoreTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const stopRecovery = useCallback(() => {
+    if (recoveryTimerRef.current) { clearTimeout(recoveryTimerRef.current); recoveryTimerRef.current = null; }
+    recoveryAttemptsRef.current = 0;
+    bufferingChecksRef.current = 0;
+  }, []);
+  // Recovery may have muted the player to get the picture started while
+  // the viewer wants sound: unmute once playing, and if the browser
+  // pauses it again for lack of a tap on the player itself, keep the
+  // picture running muted and surface the ΠΑΤΑ ΓΙΑ ΗΧΟ pill instead.
+  const restoreSoundIfWanted = useCallback((p: YTPlayer) => {
+    if (mutedRef.current) return;
+    let isMuted = false;
+    try { isMuted = p.isMuted(); } catch { return; }
+    if (!isMuted) return;
+    soundRestoreTimersRef.current.forEach(clearTimeout);
+    soundRestoreTimersRef.current = [
+      setTimeout(() => { if (!mutedRef.current) { try { p.unMute(); } catch { /* mid-transition */ } } }, 700),
+      setTimeout(() => {
+        try {
+          if (p.getPlayerState() === 2 && !mutedRef.current) {
+            p.mute(); setMuted(true); p.playVideo();
+          }
+        } catch { /* mid-transition */ }
+      }, 2600),
+    ];
+  }, []);
   // Tuning card shown while a programme loads and until YouTube's
   // start-of-video overlay (title, channel, share, cards) has faded —
   // the owner still saw those cards at every video start with the old
@@ -337,7 +383,10 @@ export function App() {
     if (!hostEl) return;
     let cancelled = false;
     let player: YTPlayer | null = null;
+    let loadAttempt = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
     setPlayerFailed(false);
+    const tryLoad = () => {
     loadYT().then(() => {
       if (cancelled || !window.YT || hostElRef.current !== hostEl) return;
       const host = document.createElement("div");
@@ -376,7 +425,9 @@ export function App() {
           onApiChange: () => { applyCaptions(); },
           onStateChange: (e: { data: number }) => {
             if (e.data === window.YT?.PlayerState.PLAYING) {
-              setNeedsTap(false); enforceSync(4); learnDuration(); applyCaptions();
+              setNeedsTap(false); stopRecovery(); enforceSync(4); learnDuration(); applyCaptions();
+              const p = player;
+              if (p) restoreSoundIfWanted(p);
               // Keep the ΣΥΝΤΟΝΙΣΜΟΣ card up until YouTube's
               // start-of-video title/channel/share overlay has faded
               // (~3s of playback); lifting it at 1.8s still showed the
@@ -422,9 +473,20 @@ export function App() {
           },
         },
       });
-    }).catch(() => { if (!cancelled) setPlayerFailed(true); });
+    }).catch(() => {
+      if (cancelled) return;
+      loadAttempt += 1;
+      // A flaky mobile connection can drop or time out the iframe API
+      // script; retry a few times behind the ΣΥΝΤΟΝΙΣΜΟΣ card before
+      // asking the viewer to tap (the tap card is the last resort).
+      if (loadAttempt < 3) retryTimer = setTimeout(tryLoad, 2000 * loadAttempt);
+      else setPlayerFailed(true);
+    });
+    };
+    tryLoad();
     return () => {
       cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
       if (playerRef.current === player) playerRef.current = null;
       try { player?.destroy(); } catch { /* iframe already removed */ }
       loadedKeyRef.current = "";
@@ -452,11 +514,19 @@ export function App() {
     if (loadedKeyRef.current === key) { playerRef.current.playVideo(); enforceSync(4); return; }
     loadedKeyRef.current = key;
     loadAtRef.current = Date.now();
+    stopRecovery();
     setTuning(true);
     if (tuningTimerRef.current) clearTimeout(tuningTimerRef.current);
-    // Safety: never park the tuning card if PLAYING never arrives
-    // (checkPlaying then offers the tap-to-play card instead).
-    tuningTimerRef.current = setTimeout(() => setTuning(false), 15000);
+    // Safety: never park the tuning card if PLAYING never arrives.
+    // While the programme is still not playing (slow network, autoplay
+    // recovery in progress) keep the card up a while longer instead of
+    // revealing a frozen frame; the tap-to-play card sits above it.
+    tuningTimerRef.current = setTimeout(() => {
+      let st = -1;
+      try { st = playerRef.current?.getPlayerState() ?? -1; } catch { /* mid-transition */ }
+      if (st === 1 || st === 3) setTuning(false);
+      else tuningTimerRef.current = setTimeout(() => setTuning(false), 12000);
+    }, 15000);
     loadedVideoRef.current = currentVideo.id;
     declaredDurationRef.current = currentVideo.durationMin;
     setStandby(null);
@@ -578,19 +648,48 @@ export function App() {
     return Math.max(0, (fresh.minutes - s.startMin) * 60 + fresh.seconds);
   }, []);
 
-  // If playback is not actually running a few seconds after it should be
-  // (autoplay blocked, webview paused it), offer one clear tap instead of
-  // leaving a dead screen.
-  const checkPlaying = useCallback(() => {
+  // If playback is not actually running a few seconds after it should
+  // be, recover automatically before bothering the viewer: press play
+  // again (slow start / webview hiccup), then start muted if sound is
+  // what the browser is blocking, restoring sound on PLAYING. Only
+  // after the whole ladder fails does the tap-to-play card appear —
+  // and muted retries keep running quietly behind it, so if the
+  // network or policy clears, the card removes itself.
+  const attemptRecovery = useCallback(() => {
     const s = playbackRef.current;
     if (!s.power || !s.hasVideo || s.standby || document.visibilityState !== "visible") return;
     const p = playerRef.current;
-    if (!p) return;
+    if (!p) return; // player creation / its failure card handles this
+    let st: number;
+    try { st = p.getPlayerState(); } catch { st = -1; }
+    if (st === 1 || st === 0) { stopRecovery(); setNeedsTap(false); return; }
+    if (st === 3 && bufferingChecksRef.current < 3) {
+      // Still loading on a slow connection: give it time, then re-check
+      // instead of treating buffering as a failure.
+      bufferingChecksRef.current += 1;
+      recoveryTimerRef.current = setTimeout(attemptRecovery, 6000);
+      return;
+    }
+    const attempt = recoveryAttemptsRef.current;
+    recoveryAttemptsRef.current = attempt + 1;
+    if (attempt >= 7) {
+      setNeedsTap(true);
+      recoveryTimerRef.current = setTimeout(() => {
+        try { if (!mutedRef.current) p.mute(); p.playVideo(); } catch { /* retry below */ }
+        recoveryTimerRef.current = setTimeout(attemptRecovery, 6000);
+      }, 6000);
+      return;
+    }
     try {
-      const st = p.getPlayerState();
-      if (st !== 1 && st !== 3 && st !== 0) setNeedsTap(true);
-    } catch { setNeedsTap(true); }
-  }, []);
+      if (attempt >= 2 && !mutedRef.current) p.mute();
+      p.playVideo();
+    } catch { /* next attempt */ }
+    recoveryTimerRef.current = setTimeout(attemptRecovery, attempt < 2 ? 1500 : 2500);
+  }, [stopRecovery]);
+  const checkPlaying = useCallback(() => {
+    stopRecovery();
+    attemptRecovery();
+  }, [attemptRecovery, stopRecovery]);
 
   useEffect(() => {
     if (!playerReady || !power || !currentVideo || standby) return;
@@ -607,9 +706,11 @@ export function App() {
     if (!s.power || !s.hasVideo || s.standby) return;
     const p = playerRef.current;
     if (!p || !hostElRef.current?.querySelector("iframe")) {
-      // First creation still in flight: leave it alone. Only recreate when
-      // a player that once worked has lost its iframe in the background.
-      if (everReadyRef.current) setPlayerEpoch((e) => e + 1);
+      // First creation still in flight: leave it alone. Recreate when a
+      // player that once worked lost its iframe in the background, or
+      // when the API script failed earlier and the viewer is back
+      // (returning to the app / connection restored).
+      if (everReadyRef.current || playerFailedRef.current) setPlayerEpoch((e) => e + 1);
       return;
     }
     const elapsed = freshElapsedSec();
@@ -630,10 +731,12 @@ export function App() {
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", resumePlayback);
     window.addEventListener("pageshow", resumePlayback);
+    window.addEventListener("online", resumePlayback);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", resumePlayback);
       window.removeEventListener("pageshow", resumePlayback);
+      window.removeEventListener("online", resumePlayback);
     };
   }, [resumePlayback]);
 
@@ -668,16 +771,18 @@ export function App() {
     setStandby(null);
     setAdvance(null);
     setNeedsTap(false);
+    stopRecovery();
     loadedKeyRef.current = "";
-  }, []);
+  }, [stopRecovery]);
   const togglePower = useCallback(() => {
     setPower((p) => {
       setPowerAnim(p ? "off" : "on");
       return !p;
     });
     setNeedsTap(false);
+    stopRecovery();
     loadedKeyRef.current = "";
-  }, []);
+  }, [stopRecovery]);
   const tvWrapRef = useRef<HTMLDivElement>(null);
   const fullscreen = useCallback(() => {
     void tvWrapRef.current?.requestFullscreen?.().catch(() => undefined);
