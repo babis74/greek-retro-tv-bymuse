@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="dark" />
+    <title>Η ΕΡΤ ΠΟΥ ΑΓΑΠΗΣΑΜΕ</title>
+    <meta name="description" content="Η ελληνική τηλεόραση των '80s &amp; '90s: δύο συγχρονισμένα κανάλια, τέσσερις εποχές, ένα πρόγραμμα για όλους." />
+    <!-- Installable like an app (PWA): opened in a phone browser
+         (Android/Chrome, iPhone/Safari) it can be added to the home
+         screen and then opens full-screen, standalone, with its own
+         icon — no browser bars, no account, no server. -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#0b0e2a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ΕΡΤ Ρετρό" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./assets/app.css" />
+    <script src="./assets/app.js" type="module"></script>
+    <script>
+      // Offline shell: the television itself needs network for YouTube,
+      // but the app shell (page, programme logic, catalog) is cached so
+      // the installed app opens instantly. Same-origin files only.
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+        });
+      }
+    </script>
+  </head>
+  <body>
+    <div data-generated-space-root=""></div>
+    <noscript>
+      <p style="color:#e8e4d8;font-family:sans-serif;text-align:center;padding:2rem">
+        Η τηλεόραση χρειάζεται JavaScript για να συντονιστεί. Ενεργοποίησέ το και ξαναφόρτωσε τη σελίδα.
+      </p>
+    </noscript>
+  </body>
+</html>
