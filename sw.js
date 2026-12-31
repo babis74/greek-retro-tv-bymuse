@@ -2,7 +2,7 @@
 // Only same-origin app files are cached (page, bundle, styles, icons).
 // The programmes themselves stream from YouTube and need network,
 // exactly like a real television needs its antenna.
-const CACHE = "ert-retro-v5";
+const CACHE = "ert-retro-v6";
 const SHELL = [
   "./",
   "./index.html",

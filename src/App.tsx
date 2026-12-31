@@ -846,21 +846,23 @@ export function App() {
         </div>
         <div className="font-mono2 text-sm text-[var(--cyan)]" aria-label="Ώρα Ελλάδας">{now.clock}</div>
         <div className="hidden text-sm capitalize text-[var(--dim)] sm:block">{now.dateLabel}{now.holiday ? " · εορταστικό πρόγραμμα" : ""}</div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
-          <div className="flex min-w-0 flex-1 overflow-hidden rounded-lg border border-[var(--border)] sm:flex-none" role="group" aria-label="Ιστορική περίοδος">
+        <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="grid w-full grid-cols-4 overflow-hidden rounded-lg border border-[var(--border)] sm:w-auto" role="group" aria-label="Ιστορική περίοδος">
             {ERAS.map((e) => (
               <button key={e} type="button" aria-pressed={era === e}
-                className={`min-h-[48px] min-w-0 flex-1 px-1 py-2 font-display text-base tracking-wider sm:flex-none sm:px-3 sm:text-sm ${era === e ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface)] text-[var(--dim)]"}`}
+                className={`min-h-[52px] min-w-[64px] whitespace-nowrap px-2 py-2 font-display text-lg tracking-wide [overflow-wrap:normal] [word-break:normal] sm:min-h-[48px] sm:px-3 sm:text-sm ${era === e ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface)] text-[var(--dim)]"}`}
                 onClick={() => { setEra(e); setStaticBurst(Date.now()); setAdvance(null); setStandby(null); loadedKeyRef.current = ""; }}>
                 {e}
               </button>
             ))}
           </div>
-          <button type="button" className="remote-btn px-3 text-sm" aria-pressed={effects} onClick={() => setEffects((f) => !f)}>
-            ΕΦΕ {effects ? "ON" : "OFF"}
-          </button>
-          <button type="button" className="remote-btn px-3 text-sm" onClick={() => setView(view === "guide" ? "tv" : "guide")}>GUIDE</button>
-          <InstallApp />
+          <div className="flex w-full items-stretch gap-2 sm:w-auto">
+            <button type="button" className="remote-btn min-w-0 flex-1 whitespace-nowrap px-2 text-sm sm:flex-none sm:px-3" aria-pressed={effects} onClick={() => setEffects((f) => !f)}>
+              ΕΦΕ {effects ? "ON" : "OFF"}
+            </button>
+            <button type="button" className="remote-btn min-w-0 flex-1 whitespace-nowrap px-2 text-sm sm:flex-none sm:px-3" onClick={() => setView(view === "guide" ? "tv" : "guide")}>GUIDE</button>
+            <InstallApp />
+          </div>
         </div>
       </header>
 

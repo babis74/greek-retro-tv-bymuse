@@ -56,7 +56,7 @@ export function InstallApp() {
 
   return (
     <>
-      <button type="button" className="remote-btn px-3 text-sm"
+      <button type="button" className="remote-btn min-w-0 flex-1 whitespace-nowrap px-2 text-sm sm:flex-none sm:px-3"
         aria-label="Εγκατάσταση σαν εφαρμογή στην αρχική οθόνη"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}>
