@@ -249,9 +249,12 @@ export interface DayRegistry {
   // Main-slot picks claimed ahead of assembly (see buildBothDays):
   // key `${dateKey}|${era}|${channel}|${slotStart}` -> chosen video.
   preclaimed: Map<string, Video | null>;
+  // Owner-pinned video -> channel that claimed it, so the same pinned
+  // video can never air on both channels at once.
+  overrideClaimedBy: Map<number, number>;
 }
 export function newDayRegistry(): DayRegistry {
-  return { usedIds: new Set(), seriesCount: new Map(), fillerUsedIds: new Set(), preclaimed: new Map() };
+  return { usedIds: new Set(), seriesCount: new Map(), fillerUsedIds: new Set(), preclaimed: new Map(), overrideClaimedBy: new Map() };
 }
 
 function seriesCap(category: string): number {
@@ -301,7 +304,10 @@ export function buildDay(args: {
   );
   for (const o of dayOverrides) {
     const video = videos.find((v) => v.id === o.videoId && v.enabled && !v.broken);
-    if (video && !registry.usedIds.has(video.id)) register(video);
+    if (video && !registry.overrideClaimedBy.has(video.id)) {
+      registry.overrideClaimedBy.set(video.id, channel);
+      if (!registry.usedIds.has(video.id)) register(video);
+    }
   }
 
   // Era purity, strict (owner, 2026-12-29: «βίντεο του 1988 στην
@@ -336,9 +342,9 @@ export function buildDay(args: {
       if (slot.label.includes("Λήξη")) return !/ΕΝΑΡΞΗ/.test(t);
       return true;
     };
-    const eligible = (v: Video, allowUsedIdent: boolean) =>
+    const eligible = (v: Video) =>
       slot.cats.includes(v.category) && fits(v) && identOk(v)
-      && (allowUsedIdent && v.category === "Σήμα" ? true : !registry.usedIds.has(v.id))
+      && !registry.usedIds.has(v.id)
       && (registry.seriesCount.get(seriesOf(v)) ?? 0) < seriesCap(v.category);
     const wideCats = slot.start < 1200
       ? ["Σειρά", "Κωμωδία", "Ταινία", "Θέατρο", "Ντοκιμαντέρ", "Πολιτισμός", "Μουσική", "Ενημέρωση", "Αθλητικά", "Παιδικά", "Εκπαιδευτικά"]
@@ -352,8 +358,12 @@ export function buildDay(args: {
     // era-close programme exists for a zone, it shows the test card —
     // old Greek TV closed rather than airing the wrong era's material
     // (owner's strict rule, 2026-12-29).
-    let candidates = pool.filter((v) => eligible(v, false) && inAge(v));
-    if (candidates.length === 0) candidates = pool.filter((v) => eligible(v, true) && inAge(v));
+    // No repeat exceptions (2026-12-31 fault: both 1980 channels aired
+    // the same programme — repeated idents/ads/music filler overlapped
+    // across channels). A video airs at most once a day across BOTH
+    // channels, idents, ads and music included; a zone with no fresh
+    // era-close material shows the test card instead of a duplicate.
+    let candidates = pool.filter((v) => eligible(v) && inAge(v));
     if (candidates.length === 0) candidates = widePool(true);
     // A long slot whose category only has short excerpts left (e.g. a
     // 5-minute Μουσικόραμα clip for a 60-minute prime-time zone) leaves a
@@ -468,7 +478,7 @@ export function buildDay(args: {
   // Manual overrides pin a video at an exact time, replacing overlaps.
   for (const o of dayOverrides) {
     const video = videos.find((v) => v.id === o.videoId && v.enabled && !v.broken);
-    if (!video) continue;
+    if (!video || registry.overrideClaimedBy.get(video.id) !== channel) continue;
     const start = o.startMin < 360 ? o.startMin + 1440 : o.startMin;
     const end = start + video.durationMin;
     programs = programs.filter((p) => p.endMin <= start || p.startMin >= end);
@@ -530,10 +540,10 @@ export function buildDay(args: {
       const freshAds = allAds.filter((v) =>
         !registry.usedIds.has(v.id)
         && (registry.seriesCount.get(seriesOf(v)) ?? 0) < seriesCap(v.category));
-      // Era-close first; a spot repeating later in the day (as spots
-      // did) beats an era-wrong fresh block.
-      let adCandidates = freshAds.filter(inAge);
-      if (adCandidates.length === 0) adCandidates = allAds.filter(inAge);
+      // Fresh era-close spots only: repeating an ad block that already
+      // aired (possibly on the other channel at the same moment) was
+      // part of the 2026-12-31 identical-programme fault.
+      const adCandidates = freshAds.filter(inAge);
       adChoice = adCandidates
         .map((v) => ({
           v,
@@ -564,7 +574,7 @@ export function buildDay(args: {
       const remaining = fillEnd - cursor;
       let candidates = fillerPool.filter((v) => {
         if (v.category === "Διαφημίσεις" || v.id === p.video?.id) return false;
-        if (registry.usedIds.has(v.id) && v.category !== "Σήμα") return false;
+        if (registry.usedIds.has(v.id)) return false;
         if ((registry.seriesCount.get(seriesOf(v)) ?? 0) >= seriesCap(v.category)) return false;
         if (v.category === "Παιδικά" && cursor >= 1200) return false;
         if (v.category === "Σήμα") {
@@ -576,16 +586,10 @@ export function buildDay(args: {
         return true;
       });
       candidates = candidates.filter(inAge);
-      if (candidates.length === 0) {
-        // Thin eras (1980) can run out of fresh bridge material: an
-        // era-close music interlude or ident may repeat rather than
-        // parking the channel on ΔΙΑΛΕΙΜΜΑ — but never older material.
-        candidates = fillerPool.filter((v) =>
-          (v.category === "Μουσική" || v.category === "Σήμα")
-          && inAge(v)
-          && v.id !== p.video?.id
-          && (v.category !== "Σήμα" || remaining <= 6));
-      }
+      // No repeat fallback: in thin eras (1980) the bridge runs out of
+      // fresh material and the remainder stays an honest Διάλειμμα /
+      // test-card row rather than repeating a clip that may be playing
+      // on the other channel at the same moment (2026-12-31 fault).
       const choice = candidates
         .map((v) => ({
           v,
