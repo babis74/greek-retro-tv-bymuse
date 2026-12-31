@@ -837,20 +837,20 @@ export function App() {
 
   return (
     <div className="min-h-screen text-[var(--text)]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      <header className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4">
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-3 sm:gap-x-4 sm:px-4 sm:pt-4">
         <div>
-          <div className="font-display text-lg font-semibold tracking-[.14em]">
+          <div className="font-display text-base font-semibold tracking-[.1em] sm:text-lg sm:tracking-[.14em]">
             Η <span className="text-[var(--accent)]">ΕΡΤ</span> ΠΟΥ ΑΓΑΠΗΣΑΜΕ
           </div>
           <div className="text-xs tracking-wide text-[var(--dim)]">Η ελληνική τηλεόραση των ’80s &amp; ’90s</div>
         </div>
         <div className="font-mono2 text-sm text-[var(--cyan)]" aria-label="Ώρα Ελλάδας">{now.clock}</div>
         <div className="hidden text-sm capitalize text-[var(--dim)] sm:block">{now.dateLabel}{now.holiday ? " · εορταστικό πρόγραμμα" : ""}</div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <div className="flex overflow-hidden rounded-lg border border-[var(--border)]" role="group" aria-label="Ιστορική περίοδος">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+          <div className="flex flex-1 overflow-hidden rounded-lg border border-[var(--border)] sm:flex-none" role="group" aria-label="Ιστορική περίοδος">
             {ERAS.map((e) => (
               <button key={e} type="button" aria-pressed={era === e}
-                className={`px-3 py-2 font-display text-sm tracking-wider ${era === e ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface)] text-[var(--dim)]"}`}
+                className={`min-h-[48px] flex-1 px-2 py-2 font-display text-base tracking-wider sm:flex-none sm:px-3 sm:text-sm ${era === e ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface)] text-[var(--dim)]"}`}
                 onClick={() => { setEra(e); setStaticBurst(Date.now()); setAdvance(null); setStandby(null); loadedKeyRef.current = ""; }}>
                 {e}
               </button>
@@ -864,7 +864,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-10 pt-4">
+      <main className="mx-auto max-w-7xl px-3 pb-10 pt-3 sm:px-4 sm:pt-4" style={{ paddingBottom: "calc(2.5rem + env(safe-area-inset-bottom))" }}>
         {view === "guide" ? (
           <Guide
             data={data} era={era} now={now} mode={guideMode} setMode={setGuideMode}
@@ -874,24 +874,24 @@ export function App() {
         ) : (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <section aria-label="Τηλεόραση">
-              <div className="mb-3 grid grid-cols-[1fr_1fr_auto_auto_auto] gap-2" role="group" aria-label="Εναλλαγή καναλιού">
+              <div className="mb-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto_auto] gap-1.5 sm:gap-2" role="group" aria-label="Εναλλαγή καναλιού">
                 {([1, 2] as const).map((ch) => (
                   <button key={ch} type="button" aria-pressed={channel === ch}
                     aria-label={`Άμεση εναλλαγή στο κανάλι ${ch} ${names[ch - 1]}`}
                     onClick={() => changeChannel(ch)}
-                    className={`remote-btn min-h-[52px] px-2 text-base sm:text-lg ${channel === ch ? "!border-[var(--accent)] !bg-none font-semibold text-[var(--on-accent)]" : ""}`}
+                    className={`remote-btn min-h-[56px] min-w-0 px-1 text-base sm:px-2 sm:text-lg ${channel === ch ? "!border-[var(--accent)] !bg-none font-semibold text-[var(--on-accent)]" : ""}`}
                     style={channel === ch ? { background: "linear-gradient(180deg,#ffc233,#f59e00)" } : undefined}>
                     {ch} · {names[ch - 1]}
                   </button>
                 ))}
                 <button type="button" aria-label="Επόμενο κανάλι από πάνω" onClick={() => changeChannel(channel === 1 ? 2 : 1)}
-                  className="remote-btn min-h-[52px] px-3 text-base">CH +</button>
+                  className="remote-btn min-h-[56px] px-2 text-sm sm:px-3 sm:text-base">CH +</button>
                 <button type="button" aria-label="Προηγούμενο κανάλι από πάνω" onClick={() => changeChannel(channel === 1 ? 2 : 1)}
-                  className="remote-btn min-h-[52px] px-3 text-base">CH −</button>
+                  className="remote-btn min-h-[56px] px-2 text-sm sm:px-3 sm:text-base">CH −</button>
                 <button type="button" aria-label="Υπότιτλοι" aria-pressed={captions}
                   title={captions ? "Υπότιτλοι: ανοιχτοί (όπου υπάρχουν)" : "Υπότιτλοι: κλειστοί"}
                   onClick={() => setCaptions((c) => !c)}
-                  className={`remote-btn min-h-[52px] px-3 text-base ${captions ? "!border-[var(--accent)] font-semibold text-[var(--accent)]" : "text-[var(--dim)]"}`}>
+                  className={`remote-btn min-h-[56px] px-2 text-sm sm:px-3 sm:text-base ${captions ? "!border-[var(--accent)] font-semibold text-[var(--accent)]" : "text-[var(--dim)]"}`}>
                   ΥΠ
                 </button>
               </div>
@@ -946,7 +946,7 @@ export function App() {
                   )}
                   {power && currentVideo && !standby && (!playerReady || tuning) && !playerFailed && !needsTap && (
                     <div className="absolute inset-0 z-[8] flex flex-col items-center justify-center gap-2 bg-[#0a0c22] px-6 text-center" role="status">
-                      <p className="font-display text-xl tracking-[.3em] text-[var(--accent)]">ΣΥΝΤΟΝΙΣΜΟΣ…</p>
+                      <p className="font-display text-lg tracking-[.18em] text-[var(--accent)] sm:text-xl sm:tracking-[.3em]">ΣΥΝΤΟΝΙΣΜΟΣ…</p>
                       <p className="text-xs text-[var(--dim)]">{names[channel - 1]} · {currentVideo.title}</p>
                     </div>
                   )}
@@ -1043,7 +1043,7 @@ export function App() {
                 onGuide={() => setView("guide")}
                 onFullscreen={fullscreen}
               />
-              <section aria-label="Επόμενες εκπομπές" className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <section aria-label="Επόμενες εκπομπές" className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4">
                 <h2 className="font-display tracking-widest text-[var(--accent)]">ΣΤΗ ΣΥΝΕΧΕΙΑ · {names[channel - 1]}</h2>
                 <ul className="mt-3 divide-y divide-[var(--border)]">
                   {collapseFiller(programs).filter((p) => p.endMin > now.minutes).slice(0, 7).map((p) => {
@@ -1094,7 +1094,7 @@ function TestCard({ names, channel, era }: { names: [string, string]; channel: n
     <div className="flex flex-col items-center gap-2" aria-hidden="true">
       <div className="flex overflow-hidden rounded-md border border-white/25">
         {["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00000", "#0000c0"].map((c) => (
-          <span key={c} className="h-14 w-8 sm:h-20 sm:w-12" style={{ background: c }} />
+          <span key={c} className="h-12 w-7 min-[400px]:w-8 sm:h-20 sm:w-12" style={{ background: c }} />
         ))}
       </div>
       <p className="font-display tracking-[.35em] text-white/85">{names[channel - 1]} · {era}</p>
@@ -1155,7 +1155,7 @@ function Remote(props: {
           <span className="font-mono2 text-xs text-[var(--dim)]">{props.muted ? 0 : props.volume}</span>
         </div>
       </div>
-      <p className="mt-3 text-center text-[11px] text-[var(--dim)]">Πληκτρολόγιο: ↑↓ κανάλι · 1/2 · M ήχος · C υπότιτλοι · G οδηγός · F πλήρης οθόνη · P power</p>
+      <p className="mt-3 hidden text-center text-[11px] text-[var(--dim)] sm:block">Πληκτρολόγιο: ↑↓ κανάλι · 1/2 · M ήχος · C υπότιτλοι · G οδηγός · F πλήρης οθόνη · P power</p>
     </section>
   );
 }
@@ -1189,7 +1189,7 @@ function Guide(props: {
     return (
       <li key={p.key} className={`py-2.5 ${isNow ? "guide-row-current -mx-2 rounded px-2" : ""}`}>
         <div className="flex gap-3">
-          <span className="w-24 shrink-0 font-mono2 text-xs leading-5 text-[var(--cyan)]">{fmtMin(p.startMin)}–{fmtMin(p.endMin)}</span>
+          <span className="w-[82px] shrink-0 font-mono2 text-[11px] leading-5 text-[var(--cyan)] sm:w-24 sm:text-xs">{fmtMin(p.startMin)}–{fmtMin(p.endMin)}</span>
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="min-w-0 text-[13px] font-medium leading-snug">{p.video?.title ?? p.slotLabel}</span>
@@ -1203,7 +1203,7 @@ function Guide(props: {
             {p.video?.description && <span className="mt-0.5 block text-xs leading-relaxed text-[var(--dim)]">{p.video.description}</span>}
           </span>
         </div>
-        {isNow && <div className="ml-24 mt-1.5 h-1 rounded bg-[var(--surface2)]"><div className="h-full rounded bg-[var(--accent)]" style={{ width: `${pct}%` }} /></div>}
+        {isNow && <div className="ml-[94px] mt-1.5 h-1 rounded bg-[var(--surface2)] sm:ml-24"><div className="h-full rounded bg-[var(--accent)]" style={{ width: `${pct}%` }} /></div>}
       </li>
     );
   };
@@ -1211,7 +1211,7 @@ function Guide(props: {
   return (
     <section aria-label="Οδηγός προγράμματος">
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h2 className="font-display text-2xl tracking-wider">ΟΔΗΓΟΣ ΠΡΟΓΡΑΜΜΑΤΟΣ · {props.era}</h2>
+        <h2 className="font-display text-xl tracking-wider sm:text-2xl">ΟΔΗΓΟΣ ΠΡΟΓΡΑΜΜΑΤΟΣ · {props.era}</h2>
         <div className="flex overflow-hidden rounded-lg border border-[var(--border)]" role="group" aria-label="Προβολή οδηγού">
           {(["day", "week"] as const).map((m) => (
             <button key={m} type="button" aria-pressed={props.mode === m}
@@ -1231,7 +1231,7 @@ function Guide(props: {
       {props.mode === "day" ? (
         <div className="grid gap-5 md:grid-cols-2">
           {([1, 2] as const).map((ch) => (
-            <div key={ch} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div key={ch} className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4">
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="font-display text-lg tracking-wider"><span className="text-[var(--cyan)]">CH 0{ch}</span> {names[ch - 1]}</h3>
                 <button type="button" className="remote-btn px-3 text-xs" onClick={() => props.onWatch(ch)}>ΠΑΡΑΚΟΛΟΥΘΗΣΗ</button>
@@ -1249,7 +1249,7 @@ function Guide(props: {
               <h3 className="mb-2 font-display text-lg capitalize tracking-wider text-[var(--accent)]">{day.label}</h3>
               <div className="grid gap-5 md:grid-cols-2">
                 {([1, 2] as const).map((ch) => (
-                  <div key={ch} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                  <div key={ch} className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4">
                     <h4 className="mb-1 font-display tracking-wider"><span className="text-[var(--cyan)]">CH 0{ch}</span> {names[ch - 1]}</h4>
                     <ul className="divide-y divide-[var(--border)]">
                       {collapseFiller(ch === 1 ? day.ch1 : day.ch2).filter((p) => p.video || p.filler).map((p) => row(p, i === 0))}

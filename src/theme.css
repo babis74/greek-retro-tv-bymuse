@@ -34,7 +34,23 @@
   --space-accent: var(--accent);
 }
 
-body { background: radial-gradient(1200px 700px at 50% -10%, #1c2152 0%, var(--bg) 60%); }
+html, body { max-width: 100%; overflow-x: clip; }
+body {
+  background: radial-gradient(1200px 700px at 50% -10%, #1c2152 0%, var(--bg) 60%);
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+button { touch-action: manipulation; }
+img, iframe, video { max-width: 100%; }
+
+/* Smartphone fit (owner, 2026-12-31: «να προσαρμόζεται στην οθόνη του
+   smartphone»): everything fits a 360–430px portrait phone with no
+   horizontal scroll and no cut-off controls; tap targets stay big. */
+@media (max-width: 640px) {
+  .remote-btn { min-height: 52px; font-size: 15px; letter-spacing: .03em; }
+  .crt-screen { border-radius: 14px / 18px; box-shadow: 0 0 0 4px #23264d, 0 0 0 6px #0a0c22, 0 16px 44px rgba(0,0,0,.65); }
+  .badge-now, .badge-next { font-size: 12px; padding: 4px 8px; }
+}
 
 .font-display { font-family: var(--font-display); }
 .font-mono2 { font-family: var(--font-mono2); }

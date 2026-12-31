@@ -63,10 +63,10 @@ export function InstallApp() {
         📲 ΕΦΑΡΜΟΓΗ
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-4"
           role="dialog" aria-modal="true" aria-label="Εγκατάσταση σαν εφαρμογή"
           onClick={() => setOpen(false)}>
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl"
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-2xl sm:p-5"
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
               <h2 className="font-display text-lg tracking-wider">
