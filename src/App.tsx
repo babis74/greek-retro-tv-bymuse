@@ -836,8 +836,8 @@ export function App() {
   ) : null;
 
   return (
-    <div className="min-h-screen text-[var(--text)]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      <header className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-3 sm:gap-x-4 sm:px-4 sm:pt-4">
+    <div className="min-h-screen w-full max-w-full text-[var(--text)]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-3 sm:gap-x-4 sm:px-4 sm:pt-4">
         <div>
           <div className="font-display text-base font-semibold tracking-[.1em] sm:text-lg sm:tracking-[.14em]">
             Η <span className="text-[var(--accent)]">ΕΡΤ</span> ΠΟΥ ΑΓΑΠΗΣΑΜΕ
@@ -847,10 +847,10 @@ export function App() {
         <div className="font-mono2 text-sm text-[var(--cyan)]" aria-label="Ώρα Ελλάδας">{now.clock}</div>
         <div className="hidden text-sm capitalize text-[var(--dim)] sm:block">{now.dateLabel}{now.holiday ? " · εορταστικό πρόγραμμα" : ""}</div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
-          <div className="flex flex-1 overflow-hidden rounded-lg border border-[var(--border)] sm:flex-none" role="group" aria-label="Ιστορική περίοδος">
+          <div className="flex min-w-0 flex-1 overflow-hidden rounded-lg border border-[var(--border)] sm:flex-none" role="group" aria-label="Ιστορική περίοδος">
             {ERAS.map((e) => (
               <button key={e} type="button" aria-pressed={era === e}
-                className={`min-h-[48px] flex-1 px-2 py-2 font-display text-base tracking-wider sm:flex-none sm:px-3 sm:text-sm ${era === e ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface)] text-[var(--dim)]"}`}
+                className={`min-h-[48px] min-w-0 flex-1 px-1 py-2 font-display text-base tracking-wider sm:flex-none sm:px-3 sm:text-sm ${era === e ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface)] text-[var(--dim)]"}`}
                 onClick={() => { setEra(e); setStaticBurst(Date.now()); setAdvance(null); setStandby(null); loadedKeyRef.current = ""; }}>
                 {e}
               </button>
@@ -864,7 +864,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-3 pb-10 pt-3 sm:px-4 sm:pt-4" style={{ paddingBottom: "calc(2.5rem + env(safe-area-inset-bottom))" }}>
+      <main className="mx-auto w-full max-w-7xl px-3 pb-10 pt-3 sm:px-4 sm:pt-4" style={{ paddingBottom: "calc(2.5rem + env(safe-area-inset-bottom))" }}>
         {view === "guide" ? (
           <Guide
             data={data} era={era} now={now} mode={guideMode} setMode={setGuideMode}
@@ -872,8 +872,8 @@ export function App() {
             dayPrograms={dayPrograms} onClose={() => setView("tv")}
           />
         ) : (
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <section aria-label="Τηλεόραση">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <section aria-label="Τηλεόραση" className="min-w-0 max-w-full">
               <div className="mb-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto_auto] gap-1.5 sm:gap-2" role="group" aria-label="Εναλλαγή καναλιού">
                 {([1, 2] as const).map((ch) => (
                   <button key={ch} type="button" aria-pressed={channel === ch}
@@ -885,13 +885,13 @@ export function App() {
                   </button>
                 ))}
                 <button type="button" aria-label="Επόμενο κανάλι από πάνω" onClick={() => changeChannel(channel === 1 ? 2 : 1)}
-                  className="remote-btn min-h-[56px] px-2 text-sm sm:px-3 sm:text-base">CH +</button>
+                  className="remote-btn min-h-[56px] min-w-0 px-1.5 text-sm sm:px-3 sm:text-base">CH +</button>
                 <button type="button" aria-label="Προηγούμενο κανάλι από πάνω" onClick={() => changeChannel(channel === 1 ? 2 : 1)}
-                  className="remote-btn min-h-[56px] px-2 text-sm sm:px-3 sm:text-base">CH −</button>
+                  className="remote-btn min-h-[56px] min-w-0 px-1.5 text-sm sm:px-3 sm:text-base">CH −</button>
                 <button type="button" aria-label="Υπότιτλοι" aria-pressed={captions}
                   title={captions ? "Υπότιτλοι: ανοιχτοί (όπου υπάρχουν)" : "Υπότιτλοι: κλειστοί"}
                   onClick={() => setCaptions((c) => !c)}
-                  className={`remote-btn min-h-[56px] px-2 text-sm sm:px-3 sm:text-base ${captions ? "!border-[var(--accent)] font-semibold text-[var(--accent)]" : "text-[var(--dim)]"}`}>
+                  className={`remote-btn min-h-[56px] min-w-0 px-1.5 text-sm sm:px-3 sm:text-base ${captions ? "!border-[var(--accent)] font-semibold text-[var(--accent)]" : "text-[var(--dim)]"}`}>
                   ΥΠ
                 </button>
               </div>
@@ -902,7 +902,7 @@ export function App() {
                   <span className="onair-dot inline-block h-2.5 w-2.5 rounded-full bg-[var(--red)]" /> ON AIR
                 </span>
                 <span className="badge-now badge-sm"><span className="badge-dot" />ΠΑΙΖΕΙ ΤΩΡΑ</span>
-                <span className="min-w-0 truncate text-xs normal-case tracking-normal text-[var(--dim)]">
+                <span className="min-w-0 flex-1 truncate text-xs normal-case tracking-normal text-[var(--dim)]">
                   {currentVideo?.title ?? current?.slotLabel ?? "—"}
                 </span>
               </div>
@@ -988,7 +988,7 @@ export function App() {
                   {current && <span className="font-mono2 text-xs text-[var(--dim)]">{fmtMin(current.startMin)}–{fmtMin(current.endMin)}</span>}
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <h1 className="min-w-0 text-base font-medium leading-snug sm:text-lg">
+                  <h1 className="min-w-0 max-w-full text-base [overflow-wrap:anywhere] font-medium leading-snug sm:text-lg">
                     {currentVideo?.title ?? current?.slotLabel ?? "Εκτός προγράμματος"}
                   </h1>
                   {currentVideo?.year && <span className="font-mono2 text-xs text-[var(--dim)]">{currentVideo.year}</span>}
@@ -1025,13 +1025,13 @@ export function App() {
                   <p className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     <span className="badge-next">ΑΚΟΛΟΥΘΕΙ ΜΕΤΑ</span>
                     <span className="font-mono2 text-xs text-[var(--cyan)]">{fmtMin(next.startMin)}</span>
-                    <span className="min-w-0 text-[13px] text-[var(--text)]">{next.video?.title ?? next.slotLabel}</span>
+                    <span className="min-w-0 max-w-full text-[13px] text-[var(--text)] [overflow-wrap:anywhere]">{next.video?.title ?? next.slotLabel}</span>
                   </p>
                 )}
               </div>
             </section>
 
-            <aside className="flex flex-col gap-5">
+            <aside className="flex min-w-0 max-w-full flex-col gap-5">
               <Remote
                 power={power} muted={muted} volume={volume} channel={channel} names={names}
                 captions={captions} onCaptions={() => setCaptions((c) => !c)}
@@ -1050,8 +1050,8 @@ export function App() {
                     const isNow = current?.key === p.key;
                     return (
                       <li key={p.key} className={`flex gap-3 py-2.5 ${isNow ? "guide-row-current -mx-2 rounded px-2" : ""}`}>
-                        <span className="font-mono2 text-xs leading-5 text-[var(--cyan)]">{fmtMin(p.startMin)}</span>
-                        <span className="min-w-0">
+                        <span className="shrink-0 font-mono2 text-xs leading-5 text-[var(--cyan)]">{fmtMin(p.startMin)}</span>
+                        <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] leading-snug">{p.video?.title ?? p.slotLabel}</span>
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--dim)]">
                             {isNow && <span className="badge-now badge-sm"><span className="badge-dot" />ΠΑΙΖΕΙ ΤΩΡΑ</span>}
@@ -1070,7 +1070,7 @@ export function App() {
           </div>
         )}
 
-        <footer className="mt-10 border-t border-[var(--border)] pt-4 text-xs leading-relaxed text-[var(--dim)]">
+        <footer className="mt-10 max-w-full [overflow-wrap:anywhere] border-t border-[var(--border)] pt-4 text-xs leading-relaxed text-[var(--dim)]">
           Ανεπίσημη νοσταλγική αναπαράσταση της ελληνικής τηλεόρασης των δεκαετιών 1980–1990 — όχι επίσημη υπηρεσία της ΕΡΤ.
           Το πρόγραμμα είναι κοινό για όλους, συγχρονισμένο με την ώρα Ελλάδας (Europe/Athens), και αποτελεί δημιουργική
           ανασύνθεση εμπνευσμένη από τηλεοπτικούς οδηγούς της εποχής, εκτός όπου σημειώνεται ως ιστορικά τεκμηριωμένο.
@@ -1094,7 +1094,7 @@ function TestCard({ names, channel, era }: { names: [string, string]; channel: n
     <div className="flex flex-col items-center gap-2" aria-hidden="true">
       <div className="flex overflow-hidden rounded-md border border-white/25">
         {["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00000", "#0000c0"].map((c) => (
-          <span key={c} className="h-12 w-7 min-[400px]:w-8 sm:h-20 sm:w-12" style={{ background: c }} />
+          <span key={c} className="h-12 w-6 min-[400px]:w-7 sm:h-20 sm:w-12" style={{ background: c }} />
         ))}
       </div>
       <p className="font-display tracking-[.35em] text-white/85">{names[channel - 1]} · {era}</p>
@@ -1109,12 +1109,12 @@ function Remote(props: {
   onVolume: (d: number) => void; onMute: () => void; onGuide: () => void; onFullscreen: () => void;
 }) {
   return (
-    <section aria-label="Τηλεχειριστήριο" className="rounded-2xl border border-[var(--border)] bg-gradient-to-b from-[#1d2150] to-[#11143a] p-4 shadow-xl">
+    <section aria-label="Τηλεχειριστήριο" className="min-w-0 max-w-full rounded-2xl border border-[var(--border)] bg-gradient-to-b from-[#1d2150] to-[#11143a] p-3 shadow-xl sm:p-4">
       <div className="mb-3 flex items-center justify-between">
         <span className="font-display text-xs tracking-[.3em] text-[var(--dim)]">ΤΗΛΕΧΕΙΡΙΣΤΗΡΙΟ</span>
         <span className={`h-2 w-2 rounded-full ${props.power ? "bg-[var(--red)]" : "bg-[#33365e]"}`} aria-hidden="true" />
       </div>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-2">
         <button type="button" aria-label="Power" onClick={props.onPower}
           className="remote-btn col-span-2 !bg-none text-[var(--red)]" style={{ background: "linear-gradient(180deg,#3a1530,#22091c)" }}>
           ⏻ POWER
@@ -1149,7 +1149,7 @@ function Remote(props: {
           ΥΠ
         </button>
         <div className="col-span-4 flex items-center gap-2 px-1" aria-label={`Ένταση ${props.muted ? 0 : props.volume}`}>
-          <div className="h-2 flex-1 overflow-hidden rounded bg-[#0d1030]">
+          <div className="h-2 min-w-0 flex-1 overflow-hidden rounded bg-[#0d1030]">
             <div className="h-full bg-[var(--cyan)]" style={{ width: `${props.muted ? 0 : props.volume}%` }} />
           </div>
           <span className="font-mono2 text-xs text-[var(--dim)]">{props.muted ? 0 : props.volume}</span>
@@ -1189,10 +1189,10 @@ function Guide(props: {
     return (
       <li key={p.key} className={`py-2.5 ${isNow ? "guide-row-current -mx-2 rounded px-2" : ""}`}>
         <div className="flex gap-3">
-          <span className="w-[82px] shrink-0 font-mono2 text-[11px] leading-5 text-[var(--cyan)] sm:w-24 sm:text-xs">{fmtMin(p.startMin)}–{fmtMin(p.endMin)}</span>
+          <span className="w-[74px] shrink-0 font-mono2 text-[11px] leading-5 text-[var(--cyan)] sm:w-24 sm:text-xs">{fmtMin(p.startMin)}–{fmtMin(p.endMin)}</span>
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="min-w-0 text-[13px] font-medium leading-snug">{p.video?.title ?? p.slotLabel}</span>
+              <span className="min-w-0 max-w-full text-[13px] font-medium [overflow-wrap:anywhere] leading-snug">{p.video?.title ?? p.slotLabel}</span>
               {isNow && <span className="badge-now badge-sm"><span className="badge-dot" />ΠΑΙΖΕΙ ΤΩΡΑ</span>}
             </span>
             <span className="block text-xs text-[var(--dim)]">
@@ -1203,13 +1203,13 @@ function Guide(props: {
             {p.video?.description && <span className="mt-0.5 block text-xs leading-relaxed text-[var(--dim)]">{p.video.description}</span>}
           </span>
         </div>
-        {isNow && <div className="ml-[94px] mt-1.5 h-1 rounded bg-[var(--surface2)] sm:ml-24"><div className="h-full rounded bg-[var(--accent)]" style={{ width: `${pct}%` }} /></div>}
+        {isNow && <div className="ml-[86px] mt-1.5 h-1 rounded bg-[var(--surface2)] sm:ml-24"><div className="h-full rounded bg-[var(--accent)]" style={{ width: `${pct}%` }} /></div>}
       </li>
     );
   };
 
   return (
-    <section aria-label="Οδηγός προγράμματος">
+    <section aria-label="Οδηγός προγράμματος" className="min-w-0 max-w-full">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 className="font-display text-xl tracking-wider sm:text-2xl">ΟΔΗΓΟΣ ΠΡΟΓΡΑΜΜΑΤΟΣ · {props.era}</h2>
         <div className="flex overflow-hidden rounded-lg border border-[var(--border)]" role="group" aria-label="Προβολή οδηγού">
@@ -1229,7 +1229,7 @@ function Guide(props: {
       </p>
 
       {props.mode === "day" ? (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-[repeat(2,minmax(0,1fr))]">
           {([1, 2] as const).map((ch) => (
             <div key={ch} className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4">
               <div className="mb-2 flex items-center justify-between">
@@ -1247,7 +1247,7 @@ function Guide(props: {
           {week.map((day, i) => (
             <div key={day.key}>
               <h3 className="mb-2 font-display text-lg capitalize tracking-wider text-[var(--accent)]">{day.label}</h3>
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-[repeat(2,minmax(0,1fr))]">
                 {([1, 2] as const).map((ch) => (
                   <div key={ch} className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4">
                     <h4 className="mb-1 font-display tracking-wider"><span className="text-[var(--cyan)]">CH 0{ch}</span> {names[ch - 1]}</h4>

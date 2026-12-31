@@ -34,13 +34,29 @@
   --space-accent: var(--accent);
 }
 
-html, body { max-width: 100%; overflow-x: clip; }
+/* Smartphone fit, hardened 2026-12-31 after owner screenshots showed
+   the page zoomed/shifted sideways on Android Chrome. Two causes:
+   (1) grid/flex children default to min-width:auto, so the remote's
+   grid-cols-4 and the main single-column grid could be forced wider
+   than the phone by button/title min-content — fixed in App.tsx with
+   minmax(0,1fr) columns and min-w-0 children, plus the guards below;
+   (2) pinch/double-tap zoom: Chrome ignores user-scalable=no, and
+   touch-action:manipulation still allows pinch-zoom — pan-x/pan-y
+   without pinch-zoom keeps the television at 1:1 like a real set. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  width: 100%; max-width: 100%; overflow-x: clip;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  touch-action: pan-x pan-y;
+}
 body {
   background: radial-gradient(1200px 700px at 50% -10%, #1c2152 0%, var(--bg) 60%);
   min-height: 100dvh;
+  overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
-button { touch-action: manipulation; }
+[data-generated-space-root] { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+button { touch-action: pan-x pan-y; max-width: 100%; }
 img, iframe, video { max-width: 100%; }
 
 /* Smartphone fit (owner, 2026-12-31: «να προσαρμόζεται στην οθόνη του
@@ -90,7 +106,9 @@ img, iframe, video { max-width: 100%; }
 .onair-dot { animation: blinkDot 1.6s steps(1) infinite; }
 
 .remote-btn {
-  min-height: 44px; border-radius: 10px; border: 1px solid var(--border);
+  min-height: 44px; min-width: 0; max-width: 100%;
+  padding-inline: 4px; overflow: hidden; overflow-wrap: anywhere;
+  border-radius: 10px; border: 1px solid var(--border);
   background: linear-gradient(180deg, #262b5c, #171b42); color: var(--text);
   font-family: var(--font-display); letter-spacing: .06em; cursor: pointer;
   box-shadow: 0 3px 0 #0a0c22, inset 0 1px 0 rgba(255,255,255,.14);
